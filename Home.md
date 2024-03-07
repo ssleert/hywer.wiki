@@ -1,1 +1,4 @@
-Welcome to the hywer wiki!
+# Hywer docs (alpha)
+
+## Getting started
+- [Getting started](Getting-Started)
