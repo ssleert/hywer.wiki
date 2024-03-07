@@ -131,25 +131,38 @@ const App = () => {
 ```jsx
 import { ref } from "hywer"
 
+const TodoItem = ({ text }) => {
+  const checked = ref(false)
+  const lineThrough = checked.derive(
+    val => val ? "text-decoration: line-through;" : null
+  )
+
+  return <div>
+    <input
+      type="checkbox"
+      onChange={e => checked.val = e.target.checked}
+    />
+    <span style={lineThrough}>
+      {text}
+    </span>
+    <a onClick={e => e.target.parentElement.remove()}>
+      ❌
+    </a>
+  </div>
+}
+
 const App = () => {
-  const todos = ref([])
-  const text = ref("")
+  const todos = <div></div>
+  let text = ""
 
   const addTodo = () => {
-    todos.val = [...todos.val, text.val]
+    todos.append(<TodoItem text={text} />)
   }
 
   return <>
-    <input onInput={e => text.val = e.target.value} />
+    <input onInput={e => text = e.target.value} />
     <button onClick={addTodo}>Add</button>
-
-    <ul>
-      {todos.derive(val => val.map(todo =>
-        <li>
-          {todo}
-        </li>
-      ))}
-    </ul>
+    {todos}
   </>
 }
 ```
@@ -159,26 +172,57 @@ const App = () => {
 ```jsx
 import { ref } from "hywer"
 
+const TodoItem = ({ text }) => {
+  // is element checked or not
+  const checked = ref(false)
+
+  // derived style for checked
+  // if true make text style line-through
+  // else remove attribute
+  const lineThrough = checked.derive(
+    val => val ? "text-decoration: line-through;" : null
+  )
+
+  return <div>
+    {/* set checkbox value to reactive value */}
+    <input
+      type="checkbox"
+      onChange={e => checked.val = e.target.checked}
+    />
+    <span style={lineThrough}> {/* set reactive element property */}
+      {text}
+    </span>
+
+    {/* remove parent element on click */}
+    <a onClick={e => e.target.parentElement.remove()}>
+      ❌
+    </a>
+  </div>
+}
+
 const App = () => {
-  const todos = ref([])
-  const text = ref("")
+  // create todos element
+  const todos = <div></div>
+
+  // make current text var
+  let text = ""
 
   const addTodo = () => {
-    todos.val = [...todos.val, text.val]
+    // append new todo item to todos element
+    todos.append(<TodoItem text={text} />)
   }
 
   return <>
-    <input onInput={e => text.val = e.target.value} />
+    {/* set text value with input value */}
+    <input onInput={e => text = e.target.value} />
+
+    {/* add new todo on click */}
     <button onClick={addTodo}>Add</button>
 
-    <ul>
-      {todos.derive(val => val.map(todo =>
-        <li>
-          {todo}
-        </li>
-      ))}
-    </ul>
+    {todos} {/* insert todos element */}
   </>
 }
 ```
 </details>
+
+# 🚧 Working on more examples...
