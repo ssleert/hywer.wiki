@@ -1,11 +1,9 @@
-To get started, install hywer first
+To get started, install Hywer + Vite template
 ```fish
-# npm
-npm i -S hywer
-# bun
-bun i hywer
-# pnpm
-pnpm add hywer
+git clone https://github.com/ssleert/hywer-vite-template.git ./hywer-test
+cd ./hywer-test
+npm i
+npm run dev
 ```
 
 # First code example
