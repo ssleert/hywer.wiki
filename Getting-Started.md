@@ -1,4 +1,6 @@
-To get started, install Hywer + Vite template
+# Getting Started
+
+Before we start, install `Hywer` + `Vite` [template](https://github.com/ssleert/hywer-vite-template) first
 ```fish
 git clone https://github.com/ssleert/hywer-vite-template.git ./hywer-test
 cd ./hywer-test
@@ -6,64 +8,69 @@ npm i
 npm run dev
 ```
 
-# First code example
+## Your first `Hywer` app: a simple Hello page 
 ```jsx
-import { ref } from "hywer"
-
 const App = () => {
-  const count = ref(0)
-  const doubleCount = count.derive(val => val * 2)
-
   return <>
-    <div class="swag"></div>
-    🧡 {doubleCount}
-    <button onClick={() => count.val++}>👍</button>
-    <button onClick={() => count.val--}>👎</button>
+    <p>👋Hello</p>
+    <ul>
+      <li>🗺️World</li>
+      <li>
+        <a href="https://github.com/ssleert/hywer">
+          Hywer🥢
+        </a>
+      </li>
+    </ul>
   </>
 }
 
 document.getElementById("app").append(...<><App /></>)
 ```
-<details>
-<summary>Code description</summary>
 
+- The code should be self-explanatory if you are already familiar 
+  with plain `js` and `html`. This code is written using 
+  [**JSX**](https://facebook.github.io/jsx/) which allows us to 
+  create Elements using a clear `XML`-like syntax.
+
+- Using `JSX` in most cases requires first translating the code into vanilla js. 
+  This is usually done with tools like `babel`, `esbuild` or `webpack`.
+
+- Unlike `React` and `Vue`, Hywer does not add a [**Virtual DOM**](https://en.wikipedia.org/wiki/Virtual_DOM) layer 
+  between your `JSX` elements and the real `DOM`. Your `<p>` is a real 
+  [`HTMLParagraphElement`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLParagraphElement) that you can interact with using native browser `API`. 
+
+## Second app: synced fields
 ```jsx
-// here we import ref(value) function from hywer
-// hywer also exports jsx, jsxs, jsxDEV for react 17+ jsx runtime compatibility
 import { ref } from "hywer"
 
 const App = () => {
-  const count = ref(0) // ref(value) produce reactive value with number
-  const doubleCount = count.derive(val => val * 2)
-  // count.derive(fn) produces new reactive value with conversion through lambda
-  // derived values updates when parent value updates
+  const text = ref("")
 
-  // hywer support jsx out of the box
   return <>
-    // class is a native html attribute
-    // i dont really know should hywer support react-like className
-    <div class="swag"></div>
-    🧡 {doubleCount} // reactive values updates in ui when .val changes
-    <button 
-      // we use .val setter to update reactive value
-      // .val is also a getter
-      onClick={() => count.val++}
-    >👍</button>
-    <button onClick={() => count.val--}>👎</button>
+    <input value={text} onInput={e => text.val = e.target.value} />
+    <input value={text} onInput={e => text.val = e.target.value} />
   </>
 }
 
-// coz hywer produces native HTMLElements
-// and we can use native .append func
 document.getElementById("app").append(...<><App /></>)
-// we use <></> fragment coz its procudes array of HTMLElements
 ```
 
-</details>
+- `ref(value)` provides an observer for `value` also usually called `Reactive Values`. 
+  That can be connected to `DOM`. And reactively update it value in `DOM` Node 
+  or `Element` attribute (as `value={text}` here).
 
-# Stopwatch
+- ⚠️ While you can update `Reactive Values` by setting the val property, 
+  you should never mutate the underlying object of `val` itself. 
+  Doing so will not trigger the `DOM` tree update as you would expect 
+  and might result in [undefined behavior](https://en.wikipedia.org/wiki/Undefined_behavior) due to [aliasing](https://en.wikipedia.org/wiki/Aliasing_(computing)).
+
+- `on...` attributes provides as a convenient interface for `addEventListener()`.
+  After `on` you can write any event name in any case, but camelCase is preferred 
+  (like `onClick`, `onInput`, `onBeforeToggle`, `onPaste` etc).
+
+## Third app: stopwatch
 ```jsx
-import { ref } from "hywer"
+import { ref, derive } from "hywer"
 
 const App = () => {
   const elapsed = ref(0)
@@ -75,152 +82,77 @@ const App = () => {
       : null
   }
 
+  const elapsedString = elapsed.derive(val => val.toFixed(2) + "s ")
+
+  // you can also write like this if u want to derive from multiple values:
+  //
+  //   const elapsedString = derive(refs => {
+  //     return refs[0].val.toFixed(2) + "s "
+  //   }, [elapsed])
+
   return <>
     <pre style="display: inline;">
-      {elapsed.derive(val => val.toFixed(2) + "s ")}  
+      {elapsedString}
     </pre>
-    
+
     <button onClick={start}>Start</button>
-    <button onClick={() => {clearInterval(id), id = null}}>
+    <button onClick={() => { clearInterval(id); id = null }}>
       Stop
     </button>
     <button onClick={() => elapsed.val = 0}>Reset</button>
   </>
 }
+
+document.getElementById("app").append(...<><App /></>)
 ```
 
-<details>
-<summary>Code description</summary>
+- `value.derive(fn)` or `derive(fn, refs)` can help in such cases when you want
+  to make another reactive value that updates when it parent or parents updates.
 
+## Fourth app: Counter with console.log()
 ```jsx
-import { ref } from "hywer"
+import { ref, effect } from "hywer"
 
 const App = () => {
-  const elapsed = ref(0) // reactive value for elapsed time
-  let id = null // id for clearInterval(id)
-
-  const start = () => {
-    // if id == null timer already stopped
-    id = (id == null)
-      ? setInterval(() => elapsed.val += 0.01, 10)
-      : null
+  const count = ref(0)
+  
+  count.sub = (val, oldVal) => {
+    console.log(`count.val = ${val}; count.oldVal = ${oldVal}`)
   }
 
-  return <>
-    {/* we can use any html attributes */}
-    <pre style="display: inline;">
-      {/* create new derived value that 
-          convert value to string and append seconds to it */}
-      {elapsed.derive(val => val.toFixed(2) + "s ")}  
-    </pre>
-    
-    {/* onClick produces new event listener with 'start' lambda */}
-    <button onClick={start}>Start</button>
-    <button onClick={() => {clearInterval(id), id = null}}>
-      Stop
-    </button>
-    <button onClick={() => elapsed.val = 0}>Reset</button>
-  </>
-}
-```
-</details>
-
-# Todo List
-```jsx
-import { ref } from "hywer"
-
-const TodoItem = ({ text }) => {
-  const checked = ref(false)
-  const lineThrough = checked.derive(
-    val => val ? "text-decoration: line-through;" : null
-  )
-
-  return <div>
-    <input
-      type="checkbox"
-      onChange={e => checked.val = e.target.checked}
-    />
-    <span style={lineThrough}>
-      {text}
-    </span>
-    <a onClick={e => e.target.parentElement.remove()}>
-      ❌
-    </a>
-  </div>
-}
-
-const App = () => {
-  const todos = <div></div>
-  let text = ""
-
-  const addTodo = () => {
-    todos.append(<TodoItem text={text} />)
-  }
+  // you can also write like this if u want to make effect for multiple values:
+  //   effect(([count]) => {
+  //     console.log(`count.val = ${count.val}; count.oldVal = ${count.oldVal}`)
+  //   }, [count])
 
   return <>
-    <input onInput={e => text = e.target.value} />
-    <button onClick={addTodo}>Add</button>
-    {todos}
+    ❤️  {count}
+    <button onClick={() => count.val++}>👍</button>
+    <button onClick={() => count.val--}>👎</button>
   </>
 }
+
+document.getElementById("app").append(...<><App /></>)
 ```
-<details>
-<summary>Code description</summary>
 
-```jsx
-import { ref } from "hywer"
+- `set value.sub` or `effect(fn, refs)` can help when you want to do a side-effect 
+  on a value change without connecting the derived value to the DOM
 
-const TodoItem = ({ text }) => {
-  // is element checked or not
-  const checked = ref(false)
+- ⚠️ Do not add `values.sub` or `effect(fn, refs)` on variables from the parent 
+  scope in code that may be run more than once. This can lead to memory leaks
+  because lambdas have different references for each creation and `Set` of
+  subscribers will eventually overflow because gc can't figure out which 
+  subscribers to clear.
 
-  // derived style for checked
-  // if true make text style line-through
-  // else remove attribute
-  const lineThrough = checked.derive(
-    val => val ? "text-decoration: line-through;" : null
-  )
+# Conclusion
+This was a short introductory course on Hywer.
 
-  return <div>
-    {/* set checkbox value to reactive value */}
-    <input
-      type="checkbox"
-      onChange={e => checked.val = e.target.checked}
-    />
-    <span style={lineThrough}> {/* set reactive element property */}
-      {text}
-    </span>
+- I highly recommend figuring out how Hywer works under the hood, 
+  the code is quite documented and easy to understand.
+  [Code Link](https://github.com/ssleert/hywer/blob/master/src/hywer/hywer.js)
 
-    {/* remove parent element on click */}
-    <a onClick={e => e.target.parentElement.remove()}>
-      ❌
-    </a>
-  </div>
-}
+- API documentation. 
+  - 🚧 Work in progress.
 
-const App = () => {
-  // create todos element
-  const todos = <div></div>
-
-  // make current text var
-  let text = ""
-
-  const addTodo = () => {
-    // append new todo item to todos element
-    todos.append(<TodoItem text={text} />)
-  }
-
-  return <>
-    {/* set text value with input value */}
-    <input onInput={e => text = e.target.value} />
-
-    {/* add new todo on click */}
-    <button onClick={addTodo}>Add</button>
-
-    {todos} {/* insert todos element */}
-  </>
-}
-```
-</details>
-
-# 🚧 Working on more examples...
+- Sample applications.
+  - 🚧 Work in progress.
