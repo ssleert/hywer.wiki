@@ -151,8 +151,7 @@ This was a short introductory course on Hywer.
   the code is quite documented and easy to understand.
   [Code Link](https://github.com/ssleert/hywer/blob/master/src/hywer/hywer.js)
 
-- API documentation. 
-  - 🚧 Work in progress.
+- [API documentation](API-reference). 
 
 - Sample applications.
   - 🚧 Work in progress.
