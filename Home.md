@@ -4,4 +4,4 @@
 - [Getting started](Getting-Started)
 
 ## Docs
-- [API reference](API reference)
+- [API reference](API-reference)

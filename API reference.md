@@ -47,7 +47,7 @@ let gcCycleInMs: number = 5000
 function ref<T>(value: T): Reactive<T>
 ```
 - Creates a new reactive value initialized with a given value, allowing the value to be updated reactively.
-- ```ts
+- ```jsx
   // create new reactive value
   const count = ref(0)
 
@@ -75,24 +75,24 @@ function derive<T extends Reactive<any>[], Y>(
 ): Reactive<Y>
 ```
 - Derive new reactive value from array of parents. And update it when one of parents changed
-```ts
-const first = ref(2)
-const second = ref(4)
+- ```js
+  const first = ref(2)
+  const second = ref(4)
 
-const doubled = derive((refs) => {
-  return refs[0].val * refs[1].val;
-}, [first, second]);
+  const doubled = derive((refs) => {
+    return refs[0].val * refs[1].val;
+  }, [first, second]);
 
-// or with destructuring
-const doubled = derive(([first, second]) => {
-  return first.val * second.val;
-}, [first, second]);
+  // or with destructuring
+  const doubled = derive(([first, second]) => {
+    return first.val * second.val;
+  }, [first, second]);
 
-// or with capturing
-const doubled = derive(() => {
-  return first.val * second.val;
-}, [first, second]);
-```
+  // or with capturing
+  const doubled = derive(() => {
+    return first.val * second.val;
+  }, [first, second]);
+  ```
 
 ### effect
 ```ts
@@ -102,7 +102,7 @@ function effect: <T extends Reactive<any>[]>(
 ): void
 ```
 - Make subscription to multiple reactive elements. Uses `.sub` setter under the hood
-- ```ts
+- ```js
   effect((refs) => {
     console.log(refs[0], refs[1])
   }, [val1, val2])
@@ -127,7 +127,7 @@ function makeElement<T extends HywerTag | HywerComponent>(
 ) => HywerElements<T>
 ```
 - makeElement lets you create a Hywer element. It serves as an alternative to writing JSX.
-- ```ts
+- ```js
   function Greeting({ name }) {
     return makeElement(
       "h1", { class: "greeting" },
