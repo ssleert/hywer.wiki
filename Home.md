@@ -1,4 +1,7 @@
 # Hywer docs (alpha)
 
-## Getting started
+## Tutorials
 - [Getting started](Getting-Started)
+
+## Docs
+- [API reference](API reference)
